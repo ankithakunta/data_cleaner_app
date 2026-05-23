@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataForge — Cleaning & Reporting Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a14;
+  --surface: #12121f;
+  --surface2: #1a1a2e;
+  --border: #252540;
+  --accent: #6C63FF;
+  --accent2: #FF6B6B;
+  --accent3: #4ECDC4;
+  --accent4: #FFE66D;
+  --text: #e0e0f0;
+  --text-muted: #7070a0;
+  --success: #4ECDC4;
+  --warning: #FFE66D;
+  --error: #FF6B6B;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* GRID BACKGROUND */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* HEADER */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,20,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
+}
+
+.logo span { color: var(--accent2); -webkit-text-fill-color: var(--accent2); }
+
+.header-badges {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.badge {
+  font-size: 0.65rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.badge-python { background: rgba(108,99,255,0.2); color: var(--accent); border: 1px solid rgba(108,99,255,0.4); }
+.badge-pandas { background: rgba(78,205,196,0.2); color: var(--accent3); border: 1px solid rgba(78,205,196,0.4); }
+.badge-ml { background: rgba(255,107,107,0.2); color: var(--accent2); border: 1px solid rgba(255,107,107,0.4); }
+
+/* MAIN LAYOUT */
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* UPLOAD ZONE */
+#upload-section {
+  margin-bottom: 2rem;
+}
+
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 3rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+}
+
+.upload-zone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(108,99,255,0.08) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--accent);
+  background: rgba(108,99,255,0.05);
+}
+
+.upload-zone:hover::before, .upload-zone.drag-over::before { opacity: 1; }
+
+.upload-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.upload-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--text);
+}
+
+.upload-sub {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-bottom: 1.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.4rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { background: #5a52e0; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(108,99,255,0.4); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--accent3); color: var(--accent3); }
+
+.btn-danger {
+  background: rgba(255,107,107,0.15);
+  color: var(--accent2);
+  border: 1px solid rgba(255,107,107,0.3);
+}
+.btn-danger:hover { background: rgba(255,107,107,0.25); }
+
+.btn-success {
+  background: rgba(78,205,196,0.15);
+  color: var(--accent3);
+  border: 1px solid rgba(78,205,196,0.3);
+}
+.btn-success:hover { background: rgba(78,205,196,0.25); }
+
+/* TWO COLUMN LAYOUT */
+.two-col {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* PANELS */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--surface2);
+}
+
+.panel-header-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.panel-body {
+  padding: 1.25rem;
+}
+
+/* STAT CARDS */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.stat-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.stat-card:hover { border-color: var(--accent); }
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.stat-rows { color: var(--accent); }
+.stat-cols { color: var(--accent3); }
+.stat-missing { color: var(--accent2); }
+.stat-dups { color: var(--warning); }
+
+/* COLUMN LIST */
+.col-list {
+  max-height: 200px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.col-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 3px;
+  background: var(--surface2);
+  font-size: 0.75rem;
+}
+
+.col-name { color: var(--text); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.col-dtype {
+  font-size: 0.6rem;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+.dtype-num { background: rgba(108,99,255,0.2); color: var(--accent); }
+.dtype-obj { background: rgba(78,205,196,0.2); color: var(--accent3); }
+.dtype-dt { background: rgba(255,230,109,0.2); color: var(--warning); }
+.dtype-other { background: rgba(255,107,107,0.2); color: var(--accent2); }
+
+.missing-bar {
+  width: 40px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-left: 0.5rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.missing-fill {
+  height: 100%;
+  background: var(--accent2);
+  border-radius: 2px;
+}
+
+/* CLEANING PANEL */
+.op-group {
+  margin-bottom: 1rem;
+}
+
+.op-group-title {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.op-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.select, .input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 0.45rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  outline: none;
+  transition: border-color 0.2s;
+  flex: 1;
+}
+
+.select:focus, .input:focus { border-color: var(--accent); }
+
+.select option { background: var(--surface2); }
+
+/* OPERATIONS LOG */
+.log-list {
+  max-height: 200px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.log-item {
+  font-size: 0.72rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  margin-bottom: 3px;
+  background: var(--surface2);
+  border-left: 3px solid var(--accent3);
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.log-empty {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+  padding: 1rem;
+}
+
+/* RIGHT PANEL - TABS */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.25rem;
+  background: var(--surface2);
+}
+
+.tab-btn {
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.tab-content { display: none; padding: 1.25rem; }
+.tab-content.active { display: block; }
+
+/* DATA TABLE */
+.table-wrap {
+  overflow: auto;
+  max-height: 450px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+thead th {
+  background: var(--surface2);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  position: sticky;
+  top: 0;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr { border-bottom: 1px solid rgba(255,255,255,0.03); }
+tbody tr:hover { background: rgba(108,99,255,0.05); }
+tbody td {
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+td.null-cell { color: var(--accent2); font-style: italic; }
+td.null-cell::before { content: 'null'; }
+
+/* CHARTS */
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.chart-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  transition: all 0.2s;
+}
+
+.chart-card:hover { border-color: var(--accent); }
+.chart-card:first-child, .chart-card.wide { grid-column: 1 / -1; }
+
+.chart-card img { width: 100%; border-radius: 8px; }
+.chart-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+/* EXPORT PANEL */
+.export-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.export-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.export-card:hover { border-color: var(--accent3); background: rgba(78,205,196,0.05); }
+.export-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+.export-fmt { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem; }
+.export-desc { font-size: 0.7rem; color: var(--text-muted); }
+
+/* REPORT SUMMARY */
+.report-section { margin-bottom: 1.5rem; }
+.report-section-title {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.issue-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--surface2);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  border-left: 3px solid transparent;
+}
+
+.issue-item.issue-warn { border-left-color: var(--warning); }
+.issue-item.issue-error { border-left-color: var(--error); }
+.issue-item.issue-ok { border-left-color: var(--success); }
+
+/* LOADING */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,10,20,0.85);
+  backdrop-filter: blur(10px);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  display: none;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.8rem;
+  z-index: 999;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  max-width: 350px;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-color: var(--success); }
+.toast.error { border-color: var(--error); }
+
+/* HIDDEN */
+.hidden { display: none !important; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+  .two-col { grid-template-columns: 1fr; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .chart-card:first-child { grid-column: auto; }
+}
+
+@media (max-width: 600px) {
+  header { padding: 0 1rem; }
+  main { padding: 1rem; }
+  .export-grid { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Processing data...</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<header>
+  <div class="logo">Data<span>Forge</span></div>
+  <div class="header-badges">
+    <span class="badge badge-python">Python</span>
+    <span class="badge badge-pandas">Pandas</span>
+    <span class="badge badge-ml">Auto-Report</span>
+  </div>
+</header>
+
+<main>
+  <!-- UPLOAD SECTION -->
+  <div id="upload-section">
+    <div class="upload-zone" id="drop-zone">
+      <span class="upload-icon">📊</span>
+      <div class="upload-title">Drop your dataset here</div>
+      <div class="upload-sub">Supports CSV, XLSX, XLS files up to 16MB</div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+          ⬆ Upload File
+        </button>
+        <button class="btn btn-secondary" onclick="downloadSample()">
+          📥 Download Sample Data
+        </button>
+      </div>
+      <input type="file" id="file-input" accept=".csv,.xlsx,.xls" style="display:none">
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE (hidden until file loaded) -->
+  <div id="workspace" class="hidden">
+    <!-- File info bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;" id="file-name-display"></span>
+        <span class="badge badge-pandas" id="file-rows-badge"></span>
+      </div>
+      <div style="display:flex;gap:0.75rem;">
+        <button class="btn btn-danger" onclick="resetData()">♻ Reset</button>
+        <button class="btn btn-secondary" onclick="newFile()">📂 New File</button>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <!-- LEFT: CONTROLS -->
+      <div>
+        <!-- Stats Panel -->
+        <div class="panel" style="margin-bottom:1rem;">
+          <div class="panel-header">
+            <div class="panel-header-icon" style="background:rgba(108,99,255,0.2);">📈</div>
+            <div class="panel-title">Dataset Overview</div>
+          </div>
+          <div class="panel-body">
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div class="stat-value stat-rows" id="stat-rows">—</div>
+                <div class="stat-label">Rows</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value stat-cols" id="stat-cols">—</div>
+                <div class="stat-label">Columns</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value stat-missing" id="stat-missing">—</div>
+                <div class="stat-label">Missing</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value stat-dups" id="stat-dups">—</div>
+                <div class="stat-label">Duplicates</div>
+              </div>
+            </div>
+            <div id="col-list" class="col-list"></div>
+          </div>
+        </div>
+
+        <!-- Cleaning Operations Panel -->
+        <div class="panel" style="margin-bottom:1rem;">
+          <div class="panel-header">
+            <div class="panel-header-icon" style="background:rgba(78,205,196,0.2);">🧹</div>
+            <div class="panel-title">Cleaning Operations</div>
+          </div>
+          <div class="panel-body">
+            <div class="op-group">
+              <div class="op-group-title">🔍 Duplicates</div>
+              <div class="op-row">
+                <button class="btn btn-primary" style="flex:1" onclick="queueOp({type:'drop_duplicates'})">Remove All Duplicates</button>
+              </div>
+            </div>
+
+            <div class="op-group">
+              <div class="op-group-title">❓ Handle Missing Values</div>
+              <div class="op-row">
+                <select class="select" id="miss-col"></select>
+              </div>
+              <div class="op-row">
+                <button class="btn btn-secondary" style="flex:1" onclick="queueColOp('fill_missing_mean','miss-col')">Fill Mean</button>
+                <button class="btn btn-secondary" style="flex:1" onclick="queueColOp('fill_missing_median','miss-col')">Fill Median</button>
+                <button class="btn btn-secondary" style="flex:1" onclick="queueColOp('fill_missing_mode','miss-col')">Fill Mode</button>
+              </div>
+              <div class="op-row">
+                <input class="input" id="fill-val" placeholder="Custom fill value">
+                <button class="btn btn-secondary" onclick="queueCustomFill()">Fill Custom</button>
+              </div>
+              <div class="op-row">
+                <button class="btn btn-danger" style="flex:1" onclick="queueColOp('drop_missing_rows','miss-col')">Drop Rows (col)</button>
+                <button class="btn btn-danger" style="flex:1" onclick="queueOp({type:'drop_missing_rows'})">Drop All Missing</button>
+              </div>
+            </div>
+
+            <div class="op-group">
+              <div class="op-group-title">📝 Text Operations</div>
+              <div class="op-row">
+                <select class="select" id="text-col"></select>
+              </div>
+              <div class="op-row">
+                <button class="btn btn-secondary" style="flex:1" onclick="queueColOp('strip_whitespace','text-col')">Strip Spaces</button>
+                <button class="btn btn-secondary" style="flex:1" onclick="queueColOp('to_lowercase','text-col')">Lowercase</button>
+                <button class="btn btn-secondary" style="flex:1" onclick="queueColOp('to_uppercase','text-col')">Uppercase</button>
+              </div>
+            </div>
+
+            <div class="op-group">
+              <div class="op-group-title">📐 Outliers & Scaling</div>
+              <div class="op-row">
+                <select class="select" id="num-col"></select>
+              </div>
+              <div class="op-row">
+                <button class="btn btn-secondary" style="flex:1" onclick="queueColOp('remove_outliers_iqr','num-col')">Remove Outliers (IQR)</button>
+              </div>
+              <div class="op-row">
+                <button class="btn btn-secondary" style="flex:1" onclick="queueColOp('standardize','num-col')">Z-Score Norm</button>
+                <button class="btn btn-secondary" style="flex:1" onclick="queueColOp('normalize','num-col')">Min-Max Scale</button>
+              </div>
+            </div>
+
+            <div class="op-group">
+              <div class="op-group-title">🗑 Column Management</div>
+              <div class="op-row">
+                <select class="select" id="drop-col"></select>
+                <button class="btn btn-danger" onclick="queueColOp('drop_column','drop-col')">Drop</button>
+              </div>
+              <div class="op-row">
+                <select class="select" id="rename-col"></select>
+              </div>
+              <div class="op-row">
+                <input class="input" id="new-col-name" placeholder="New column name">
+                <button class="btn btn-secondary" onclick="queueRename()">Rename</button>
+              </div>
+            </div>
+
+            <div class="op-group">
+              <div class="op-group-title">🔁 Type Conversion</div>
+              <div class="op-row">
+                <select class="select" id="dtype-col"></select>
+                <select class="select" id="target-dtype">
+                  <option value="float64">float64</option>
+                  <option value="int64">int64</option>
+                  <option value="str">string</option>
+                  <option value="bool">boolean</option>
+                </select>
+              </div>
+              <div class="op-row">
+                <button class="btn btn-secondary" style="flex:1" onclick="queueDtypeConvert()">Convert Type</button>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%;margin-top:0.5rem;justify-content:center;" id="apply-btn" onclick="applyOps()">
+              ⚡ Apply All Operations
+            </button>
+          </div>
+        </div>
+
+        <!-- Operations Log -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-header-icon" style="background:rgba(255,230,109,0.2);">📋</div>
+            <div class="panel-title">Operations Log</div>
+          </div>
+          <div class="panel-body">
+            <div id="log-list" class="log-list">
+              <div class="log-empty">No operations applied yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: MAIN VIEW -->
+      <div class="panel">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('preview')">📋 Preview</button>
+          <button class="tab-btn" onclick="switchTab('analysis')">📊 Analysis</button>
+          <button class="tab-btn" onclick="switchTab('charts')">📈 Charts</button>
+          <button class="tab-btn" onclick="switchTab('report')">📄 Report</button>
+          <button class="tab-btn" onclick="switchTab('export')">💾 Export</button>
+        </div>
+
+        <!-- Preview Tab -->
+        <div class="tab-content active" id="tab-preview">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <span style="font-size:0.75rem;color:var(--text-muted);" id="preview-count"></span>
+            <span style="font-size:0.7rem;color:var(--text-muted);">Showing up to 100 rows</span>
+          </div>
+          <div class="table-wrap">
+            <table id="data-table">
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Analysis Tab -->
+        <div class="tab-content" id="tab-analysis">
+          <div id="analysis-content"></div>
+        </div>
+
+        <!-- Charts Tab -->
+        <div class="tab-content" id="tab-charts">
+          <div id="charts-content" class="chart-grid"></div>
+        </div>
+
+        <!-- Report Tab -->
+        <div class="tab-content" id="tab-report">
+          <div id="report-content"></div>
+        </div>
+
+        <!-- Export Tab -->
+        <div class="tab-content" id="tab-export">
+          <div style="margin-bottom:1.5rem;">
+            <div style="font-family:var(--font-display);font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:0.75rem;">Download Cleaned Dataset</div>
+            <div class="export-grid">
+              <div class="export-card" onclick="exportData('csv')">
+                <span class="export-icon">📄</span>
+                <div class="export-fmt">CSV</div>
+                <div class="export-desc">Comma-separated values — universal format</div>
+              </div>
+              <div class="export-card" onclick="exportData('xlsx')">
+                <span class="export-icon">📊</span>
+                <div class="export-fmt">Excel</div>
+                <div class="export-desc">Microsoft Excel workbook (.xlsx)</div>
+              </div>
+              <div class="export-card" onclick="exportData('json')">
+                <span class="export-icon">🔧</span>
+                <div class="export-fmt">JSON</div>
+                <div class="export-desc">Structured JSON — API & web ready</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+let sessionId = null;
+let pendingOps = [];
+let currentAnalysis = null;
+
+// Upload
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) uploadFile(file);
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) uploadFile(e.target.files[0]);
+});
+
+function showLoading(msg) {
+  document.getElementById('loading').style.display = 'flex';
+  document.getElementById('loading-text').textContent = msg || 'Processing...';
+}
+function hideLoading() { document.getElementById('loading').style.display = 'none'; }
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+async function uploadFile(file) {
+  showLoading('Analyzing your dataset...');
+  const formData = new FormData();
+  formData.append('file', file);
+  try {
+    const resp = await fetch('/upload', { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (data.error) { showToast(data.error, 'error'); hideLoading(); return; }
+    sessionId = data.session_id;
+    pendingOps = [];
+    currentAnalysis = data.analysis;
+    updateUI(data);
+    showToast(`✅ Loaded ${data.analysis.shape.rows} rows × ${data.analysis.shape.cols} cols`);
+  } catch(e) {
+    showToast('Upload failed: ' + e.message, 'error');
+  }
+  hideLoading();
+}
+
+function updateUI(data) {
+  const a = data.analysis;
+  currentAnalysis = a;
+  document.getElementById('workspace').classList.remove('hidden');
+  document.getElementById('upload-section').classList.add('hidden');
+  document.getElementById('file-name-display').textContent = data.filename || 'Dataset';
+  document.getElementById('file-rows-badge').textContent = `${a.shape.rows} rows`;
+  document.getElementById('stat-rows').textContent = a.shape.rows.toLocaleString();
+  document.getElementById('stat-cols').textContent = a.shape.cols;
+  document.getElementById('stat-missing').textContent = Object.values(a.missing || {}).reduce((s,v)=>s+v,0).toLocaleString();
+  document.getElementById('stat-dups').textContent = a.duplicates.toLocaleString();
+  document.getElementById('preview-count').textContent = `${a.shape.rows.toLocaleString()} total rows`;
+
+  renderColList(a);
+  populateSelects(a);
+  renderTable(data.preview);
+  renderCharts(data.charts);
+  renderAnalysis(a);
+  renderReport(a, data.filename);
+}
+
+function renderColList(a) {
+  const el = document.getElementById('col-list');
+  el.innerHTML = Object.entries(a.dtypes).map(([col, dtype]) => {
+    const miss = a.missing[col] || 0;
+    const missPct = a.missing_pct[col] || 0;
+    let cls = 'dtype-other';
+    let label = dtype;
+    if (dtype.includes('int') || dtype.includes('float')) { cls = 'dtype-num'; label = 'num'; }
+    else if (dtype.includes('object') || dtype.includes('string')) { cls = 'dtype-obj'; label = 'text'; }
+    else if (dtype.includes('datetime')) { cls = 'dtype-dt'; label = 'date'; }
+    return `<div class="col-item">
+      <span class="col-name">${col}</span>
+      <span class="col-dtype ${cls}">${label}</span>
+      ${miss > 0 ? `<div class="missing-bar"><div class="missing-fill" style="width:${missPct}%"></div></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function populateSelects(a) {
+  const allCols = Object.keys(a.dtypes);
+  const numCols = a.numeric_cols;
+  const textCols = a.categorical_cols;
+
+  ['miss-col','drop-col','rename-col','dtype-col'].forEach(id => {
+    const el = document.getElementById(id);
+    el.innerHTML = allCols.map(c => `<option value="${c}">${c}</option>`).join('');
+  });
+  document.getElementById('text-col').innerHTML = allCols.map(c => `<option value="${c}">${c}</option>`).join('');
+  document.getElementById('num-col').innerHTML = numCols.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function renderTable(preview) {
+  const head = document.getElementById('table-head');
+  const body = document.getElementById('table-body');
+  head.innerHTML = `<tr>${preview.columns.map(c=>`<th>${c}</th>`).join('')}</tr>`;
+  body.innerHTML = preview.data.map(row =>
+    `<tr>${row.map(val=>`<td class="${val===null?'null-cell':''}">${val===null?'':val}</td>`).join('')}</tr>`
+  ).join('');
+}
+
+function renderCharts(charts) {
+  const el = document.getElementById('charts-content');
+  el.innerHTML = '';
+  const chartMap = {
+    missing: 'Missing Values',
+    dtypes: 'Data Types Distribution',
+    distributions: 'Numeric Distributions',
+    correlation: 'Correlation Matrix',
+    outliers: 'Outlier Detection'
+  };
+  Object.entries(chartMap).forEach(([key, title]) => {
+    if (charts[key]) {
+      const wide = ['distributions','correlation','outliers'].includes(key) ? ' wide' : '';
+      el.innerHTML += `<div class="chart-card${wide}">
+        <div class="chart-title">${title}</div>
+        <img src="data:image/png;base64,${charts[key]}" alt="${title}">
+      </div>`;
+    }
+  });
+}
+
+function renderAnalysis(a) {
+  const el = document.getElementById('analysis-content');
+  let html = '';
+
+  // Missing values table
+  if (Object.keys(a.missing).length > 0) {
+    html += `<div class="report-section">
+      <div class="report-section-title">❓ Missing Values Detail</div>
+      <div class="table-wrap" style="max-height:200px;">
+        <table><thead><tr><th>Column</th><th>Missing Count</th><th>Missing %</th></tr></thead><tbody>
+        ${Object.entries(a.missing).map(([col,cnt])=>`
+          <tr><td>${col}</td><td>${cnt}</td><td>${a.missing_pct[col]}%</td></tr>
+        `).join('')}
+        </tbody></table>
+      </div>
+    </div>`;
+  }
+
+  // Numeric stats
+  if (Object.keys(a.numeric_stats).length > 0) {
+    html += `<div class="report-section">
+      <div class="report-section-title">📊 Numeric Statistics</div>
+      <div class="table-wrap" style="max-height:250px;">
+        <table><thead><tr><th>Column</th><th>Mean</th><th>Median</th><th>Std Dev</th><th>Min</th><th>Max</th></tr></thead><tbody>
+        ${Object.entries(a.numeric_stats).map(([col,s])=>`
+          <tr><td>${col}</td><td>${s.mean??'—'}</td><td>${s.median??'—'}</td><td>${s.std??'—'}</td><td>${s.min??'—'}</td><td>${s.max??'—'}</td></tr>
+        `).join('')}
+        </tbody></table>
+      </div>
+    </div>`;
+  }
+
+  // Outliers
+  if (Object.keys(a.outliers).length > 0) {
+    html += `<div class="report-section">
+      <div class="report-section-title">⚠️ Outliers Detected (IQR Method)</div>
+      ${Object.entries(a.outliers).map(([col,cnt])=>`
+        <div class="issue-item issue-warn">
+          <span>⚠️</span>
+          <span><strong>${col}</strong>: ${cnt} outlier${cnt>1?'s':''} detected</span>
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  el.innerHTML = html || '<div class="log-empty">No analysis data available</div>';
+}
+
+function renderReport(a, filename) {
+  const issues = [];
+  const totalMissing = Object.values(a.missing||{}).reduce((s,v)=>s+v,0);
+  if (a.duplicates > 0) issues.push({ cls:'issue-warn', icon:'⚠️', msg:`<strong>${a.duplicates}</strong> duplicate rows found` });
+  if (totalMissing > 0) issues.push({ cls:'issue-error', icon:'❓', msg:`<strong>${totalMissing}</strong> missing values across ${Object.keys(a.missing).length} columns` });
+  if (Object.keys(a.outliers||{}).length > 0) issues.push({ cls:'issue-warn', icon:'📍', msg:`Outliers in ${Object.keys(a.outliers).join(', ')}` });
+  if (issues.length === 0) issues.push({ cls:'issue-ok', icon:'✅', msg:'No critical data quality issues detected!' });
+
+  const el = document.getElementById('report-content');
+  el.innerHTML = `
+    <div class="report-section">
+      <div class="report-section-title">📌 Data Quality Summary</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;margin-bottom:1rem;">
+        <div class="stat-card"><div class="stat-value stat-rows">${a.shape.rows.toLocaleString()}</div><div class="stat-label">Total Rows</div></div>
+        <div class="stat-card"><div class="stat-value stat-cols">${a.shape.cols}</div><div class="stat-label">Columns</div></div>
+        <div class="stat-card"><div class="stat-value stat-missing">${totalMissing.toLocaleString()}</div><div class="stat-label">Missing Values</div></div>
+        <div class="stat-card"><div class="stat-value stat-dups">${a.duplicates}</div><div class="stat-label">Duplicates</div></div>
+      </div>
+    </div>
+    <div class="report-section">
+      <div class="report-section-title">🔍 Issues Found</div>
+      ${issues.map(i=>`<div class="issue-item ${i.cls}"><span>${i.icon}</span><span>${i.msg}</span></div>`).join('')}
+    </div>
+    <div class="report-section">
+      <div class="report-section-title">📐 Column Types Breakdown</div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <div class="issue-item issue-ok" style="flex:1;min-width:120px;"><span>🔢</span><span><strong>${a.numeric_cols.length}</strong> Numeric columns</span></div>
+        <div class="issue-item issue-ok" style="flex:1;min-width:120px;"><span>📝</span><span><strong>${a.categorical_cols.length}</strong> Text columns</span></div>
+      </div>
+    </div>
+    <div class="report-section">
+      <div class="report-section-title">💡 Recommended Actions</div>
+      ${a.duplicates > 0 ? `<div class="issue-item issue-warn"><span>→</span><span>Remove ${a.duplicates} duplicate rows</span></div>` : ''}
+      ${Object.entries(a.missing||{}).slice(0,3).map(([col,cnt])=>`
+        <div class="issue-item issue-warn"><span>→</span><span>Handle ${cnt} missing values in <strong>${col}</strong></span></div>
+      `).join('')}
+      ${Object.keys(a.outliers||{}).slice(0,2).map(col=>`
+        <div class="issue-item issue-warn"><span>→</span><span>Investigate outliers in <strong>${col}</strong></span></div>
+      `).join('')}
+      ${totalMissing === 0 && a.duplicates === 0 ? '<div class="issue-item issue-ok"><span>✅</span><span>Your dataset looks clean!</span></div>' : ''}
+    </div>
+  `;
+}
+
+// Queue operations
+function queueOp(op) { pendingOps.push(op); showToast(`Queued: ${op.type}`); }
+function queueColOp(type, selectId) {
+  const col = document.getElementById(selectId).value;
+  if (!col) { showToast('No column selected', 'error'); return; }
+  pendingOps.push({ type, column: col });
+  showToast(`Queued: ${type} on ${col}`);
+}
+function queueCustomFill() {
+  const col = document.getElementById('miss-col').value;
+  const val = document.getElementById('fill-val').value;
+  if (!col) { showToast('No column selected', 'error'); return; }
+  pendingOps.push({ type: 'fill_missing_value', column: col, value: val });
+  showToast(`Queued: fill '${col}' with '${val}'`);
+}
+function queueRename() {
+  const old_name = document.getElementById('rename-col').value;
+  const new_name = document.getElementById('new-col-name').value.trim();
+  if (!old_name || !new_name) { showToast('Fill both fields', 'error'); return; }
+  pendingOps.push({ type: 'rename_column', old_name, new_name });
+  showToast(`Queued: rename ${old_name} → ${new_name}`);
+}
+function queueDtypeConvert() {
+  const col = document.getElementById('dtype-col').value;
+  const dtype = document.getElementById('target-dtype').value;
+  pendingOps.push({ type: 'convert_dtype', column: col, dtype });
+  showToast(`Queued: convert ${col} to ${dtype}`);
+}
+
+async function applyOps() {
+  if (!sessionId) return;
+  if (pendingOps.length === 0) { showToast('No operations queued!', 'error'); return; }
+  showLoading('Applying operations...');
+  try {
+    const resp = await fetch('/clean', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId, operations: pendingOps })
+    });
+    const data = await resp.json();
+    if (data.error) { showToast(data.error, 'error'); hideLoading(); return; }
+    pendingOps = [];
+    updateUI({ ...data, filename: document.getElementById('file-name-display').textContent });
+    renderLogList(data.all_logs);
+    showToast(`✅ Applied ${data.log.length} operation(s)`);
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+  }
+  hideLoading();
+}
+
+function renderLogList(logs) {
+  const el = document.getElementById('log-list');
+  if (!logs || logs.length === 0) {
+    el.innerHTML = '<div class="log-empty">No operations applied yet</div>';
+    return;
+  }
+  el.innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+async function resetData() {
+  if (!sessionId) return;
+  showLoading('Resetting...');
+  const resp = await fetch('/reset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: sessionId })
+  });
+  const data = await resp.json();
+  pendingOps = [];
+  updateUI({ ...data, filename: document.getElementById('file-name-display').textContent });
+  renderLogList([]);
+  showToast('Dataset reset to original');
+  hideLoading();
+}
+
+function newFile() {
+  document.getElementById('workspace').classList.add('hidden');
+  document.getElementById('upload-section').classList.remove('hidden');
+  sessionId = null;
+  pendingOps = [];
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+async function exportData(fmt) {
+  if (!sessionId) return;
+  showLoading('Exporting...');
+  try {
+    const resp = await fetch('/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId, format: fmt })
+    });
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cleaned_data.${fmt}`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`✅ Exported as ${fmt.toUpperCase()}`);
+  } catch(e) {
+    showToast('Export failed', 'error');
+  }
+  hideLoading();
+}
+
+function downloadSample() {
+  window.location.href = '/generate_sample';
+}
+</script>
+</body>
+</html>
